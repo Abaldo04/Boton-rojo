@@ -12,7 +12,33 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/index-DuL43qrZ.js"></script>
+  <script>
+    // Diagnóstico: si la app no llega a pintarse, muestra por qué (no sustituye a la app).
+    (function () {
+      var errs = [];
+      function add(m) { errs.push(String(m)); }
+      window.addEventListener('error', function (e) { add((e.message || 'Error') + (e.filename ? ' @ ' + e.filename.split('/').slice(-2).join('/') : '')); }, true);
+      window.addEventListener('unhandledrejection', function (e) { add('Promesa rechazada: ' + (e.reason && e.reason.message || e.reason)); });
+      window.__brFix = function () {
+        var jobs = [];
+        if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
+        if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }));
+        Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+      };
+      setTimeout(function () {
+        var root = document.getElementById('root');
+        if (root && root.childNodes.length) return;
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;inset:0;overflow:auto;padding:20px;background:#0d0f12;color:#eee;font:14px system-ui;z-index:99999';
+        d.innerHTML = '<h2>Botón Rojo no ha arrancado</h2><p>La página cargó, pero la aplicación no se pintó. Tus datos no se han borrado.</p>' +
+          '<p><b>Errores detectados:</b></p><pre style="white-space:pre-wrap">' + (errs.length ? errs.join('\n').replace(/</g, '&lt;') : 'Ninguno (probablemente no se descargó el archivo JS: revisa que la carpeta assets está en GitHub y que index.html y assets son de la misma versión).') + '</pre>' +
+          '<p>Dirección: ' + location.href.replace(/</g, '&lt;') + '</p>' +
+          '<button onclick="__brFix()" style="padding:10px 16px;font-size:15px">Borrar caché de la app y recargar</button>';
+        document.body.appendChild(d);
+      }, 5000);
+    })();
+  </script>
+  <script type="module" crossorigin src="./assets/index-twmLi9Nc.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CM87zHvO.css">
 <link rel="manifest" href="./manifest.webmanifest"></head>
 <body>
